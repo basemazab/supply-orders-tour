@@ -526,6 +526,15 @@ table.tbl .unit{color:var(--slate-2);font-size:11px;font-weight:400}
 .sheet-en .qtable .qname{display:block;font-weight:600}
 .sheet-en .qtable .qn{direction:ltr}
 @media print{.langseg{display:none !important}}
+/* phones: give the English item column more room */
+@media screen and (max-width:760px){
+  .sheet-en .qtable{font-size:9px}
+  .sheet-en .qtable th:nth-child(2),.sheet-en .qtable td:nth-child(2){width:16%}
+  .sheet-en .qtable th:nth-child(3),.sheet-en .qtable td:nth-child(3){width:34%}
+  .sheet-en .qtable th:nth-child(4),.sheet-en .qtable td:nth-child(4){width:12%}
+  .sheet-en .qtable th:nth-child(6),.sheet-en .qtable td:nth-child(6){width:19%}
+  .sheet-en .qtable th:nth-child(7),.sheet-en .qtable td:nth-child(7){width:19%}
+}
 
 </style>
 </head>
