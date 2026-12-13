@@ -478,6 +478,38 @@ table.tbl .unit{color:var(--slate-2);font-size:11px;font-weight:400}
   .qsum{margin-top:10px}
   .qtot{padding:8px 10px}
 }
+/* equal-height summary cards */
+.totals{align-items:stretch}
+.tot{height:100%;display:flex;flex-direction:column;justify-content:space-between}
+.tot .l{margin-bottom:4px}
+/* mobile: quote table shows all its columns, no horizontal cut */
+@media screen and (max-width:760px){
+  #sheet{overflow-x:visible}
+  .qtable{min-width:0;width:100%;table-layout:fixed;font-size:9.5px}
+  .qtable th,.qtable td{padding:4px 3px;white-space:normal;word-break:break-word}
+  .qtable th:nth-child(1),.qtable td:nth-child(1){display:none}
+  .qtable th:nth-child(5),.qtable td:nth-child(5){display:none}
+  .qtable .qen{font-size:8px}
+  .qtable th{font-size:8.5px}
+  .qtable th:nth-child(2),.qtable td:nth-child(2){width:20%}
+  .qtable th:nth-child(4),.qtable td:nth-child(4){width:15%}
+  .qtable th:nth-child(6),.qtable td:nth-child(6){width:20%}
+  .qtable th:nth-child(7),.qtable td:nth-child(7){width:22%}
+  .qhead{gap:8px}
+  .qhead .qlogo{height:26px}
+}
+/* mobile: order table fits without a cut column */
+@media screen and (max-width:760px){
+  .tablewrap{overflow-x:visible}
+  table.tbl.ordtable{min-width:0;width:100%;table-layout:fixed;font-size:10.5px}
+  .ordtable th,.ordtable td{padding:7px 4px;white-space:normal;word-break:break-word;font-size:10.5px}
+  .ordtable th{font-size:9.5px}
+  .ordtable th:nth-child(1),.ordtable td:nth-child(1){width:36%}
+  .ordtable th:nth-child(2),.ordtable td:nth-child(2){width:17%}
+  .ordtable th:nth-child(3),.ordtable td:nth-child(3){width:17%}
+  .ordtable th:nth-child(4),.ordtable td:nth-child(4){width:30%}
+  .ordtable .pill{padding:4px 6px;font-size:9px;display:inline-flex;flex-wrap:wrap;white-space:normal;max-width:100%;justify-content:center;gap:3px}
+}
 
 </style>
 </head>
