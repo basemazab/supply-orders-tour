@@ -569,13 +569,18 @@ table.tbl .unit{color:var(--slate-2);font-size:11px;font-weight:400}
    كل الأرقام والأسعار للعرض فقط. مفيش أي بيانات عملاء حقيقية.
    أكواد الأصناف من كتالوج IMPA العام (Marine Stores Guide).
    ============================================================ */
+/* عملة الديمو واحدة في كل الشاشات وفي المطبوع باللغتين */
+const CURRENCY = 'USD';
+const CUR_SYM = '$';
+const money = n => CUR_SYM + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 const REQ = {
   id: 'REQ-1187',
   vessel: 'سفينة ميريديان — MV MERIDIAN',
   port: 'بورسعيد · رصيف 6',
   date: '13 ديسمبر 2026',
   eta: 'التحميل اليوم 5:30 م',
-  currency: 'USD'
+  currency: CURRENCY
 };
 const PORTS = ['بورسعيد', 'السويس', 'الإسكندرية', 'دمياط', 'قناة السويس'];
 const CATS = [
@@ -688,8 +693,6 @@ const sellOf = code => {
   return row ? row.sell : metaOf(code).sell;
 };
 const UNITS_EN = { 'كجم': 'kg', 'لتر': 'L', 'كارتونة': 'carton', 'كرتونة': 'carton', 'عبوة': 'pack', 'قطعة': 'pc' };
-const moneyEGP = n => 'EGP ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const money = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const num = n => Number(n || 0).toLocaleString('en-US');
 const pct = n => (Number(n || 0) * 100).toFixed(1) + '%';
 function esc(s) {
@@ -1025,7 +1028,7 @@ const QL = {
     total: 'الإجمالي', margin: 'الهامش (داخلي — للعرض فقط)',
     foot: 'نموذج توضيحي — كل الأرقام والأسعار للعرض فقط، ومفيش أي بيانات عملاء حقيقية. ',
     dateV: QUOTE.date, agentV: QUOTE.agent, vesselV: REQ.vessel, portV: REQ.port,
-    validV: QUOTE.valid, leadV: QUOTE.lead, payV: QUOTE.pay, curV: 'USD',
+    validV: QUOTE.valid, leadV: QUOTE.lead, payV: QUOTE.pay, curV: CURRENCY,
     money: money
   },
   en: {
@@ -1036,13 +1039,13 @@ const QL = {
     th: ['#', 'Code', 'Item', 'Qty', 'Unit', 'Unit price', 'Total'],
     terms: 'Terms',
     valid: 'Validity: ', lead: 'Delivery: ', pay: 'Payment: ',
-    curNote: 'Prices are in EGP and exclude port dues or any government fees.',
+    curNote: 'Prices are in USD and exclude port dues or any government fees.',
     total: 'Total', margin: 'Margin (internal — display only)',
     foot: 'Illustrative demo — all figures and prices are for display only, no real customer data. ',
     dateV: '13 December 2026', agentV: 'Port Agent', vesselV: 'MV MERIDIAN', portV: 'Port Said · Berth 6',
     validV: '7 days from quotation date', leadV: '24 – 48 hours from order confirmation',
-    payV: 'Bank transfer before delivery, or cash on delivery', curV: 'EGP',
-    money: moneyEGP
+    payV: 'Bank transfer before delivery, or cash on delivery', curV: CURRENCY,
+    money: money
   }
 };
 function viewQuote() {
