@@ -543,6 +543,13 @@ table.tbl .unit{color:var(--slate-2);font-size:11px;font-weight:400}
 .sheet > *:not(.wmk){position:relative;z-index:2}
 @media print{.sheet .wmk b{font-size:38px;color:rgba(11,27,46,.09)}}
 
+/* phones: unit shows as a small line under the qty instead of a dropped column (screen only) */
+.qunit{display:none}
+@media screen and (max-width:760px){
+  .qunit{display:block;font-size:8px;font-weight:400;color:var(--slate-2);line-height:1.3;margin-top:1px}
+  .sheet-en .qunit{font-size:8px}
+}
+
 </style>
 </head>
 <body>
@@ -1054,14 +1061,15 @@ function viewQuote() {
   const lang = state.lang === 'en' ? 'en' : 'ar';
   const L = QL[lang];
   const fm = L.money;
+  const unitOf = l => (lang === 'en' ? (UNITS_EN[l.unit] || l.unit) : l.unit);
   const rows = lines.map((l, i) =>
     '<tr><td class="qc">' + (i + 1) + '</td>' +
     '<td class="qcode">' + l.code + '</td>' +
     '<td>' + (lang === 'en'
       ? '<span class="qname">' + esc(l.en) + '</span>'
       : '<span class="qar">' + esc(l.ar) + '</span><span class="qen">' + esc(l.en) + '</span>') + '</td>' +
-    '<td class="qn">' + num(l.qty) + '</td>' +
-    '<td class="qn">' + esc(lang === 'en' ? (UNITS_EN[l.unit] || l.unit) : l.unit) + '</td>' +
+    '<td class="qn">' + num(l.qty) + '<span class="qunit">' + esc(unitOf(l)) + '</span></td>' +
+    '<td class="qn">' + esc(unitOf(l)) + '</td>' +
     '<td class="qn">' + fm(l.sell) + '</td>' +
     '<td class="qn">' + fm(l.lineTotal) + '</td></tr>'
   ).join('');
