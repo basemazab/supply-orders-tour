@@ -510,6 +510,13 @@ table.tbl .unit{color:var(--slate-2);font-size:11px;font-weight:400}
   .ordtable th:nth-child(4),.ordtable td:nth-child(4){width:30%}
   .ordtable .pill{padding:4px 6px;font-size:9px;display:inline-flex;flex-wrap:wrap;white-space:normal;max-width:100%;justify-content:center;gap:3px}
 }
+/* phones: header scrolls away, only a slim opaque tabs bar stays pinned */
+@media screen and (max-width:760px){
+  .topbar{position:static;padding-top:env(safe-area-inset-top)}
+  .tabsbar{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top);box-shadow:0 8px 16px -14px rgba(11,27,46,.55)}
+  .tabline{padding:8px 0}
+  main{padding-top:2px}
+}
 
 </style>
 </head>
