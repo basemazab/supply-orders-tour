@@ -518,6 +518,15 @@ table.tbl .unit{color:var(--slate-2);font-size:11px;font-weight:400}
   main{padding-top:2px}
 }
 
+/* quote language toggle + English printed sheet */
+.langseg{display:inline-flex;background:#EAF1F6;border-radius:999px;padding:3px;gap:2px}
+.langbtn{border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:700;color:var(--slate);padding:6px 12px;border-radius:999px;cursor:pointer;line-height:1.2}
+.langbtn.on{background:#fff;color:var(--cyan-d);box-shadow:0 1px 3px rgba(11,27,46,.16)}
+.sheet-en{direction:ltr;text-align:left}
+.sheet-en .qtable .qname{display:block;font-weight:600}
+.sheet-en .qtable .qn{direction:ltr}
+@media print{.langseg{display:none !important}}
+
 </style>
 </head>
 <body>
@@ -631,6 +640,7 @@ function seed() {
     items: ITEMS.map(i => ({ code: i.code, sell: i.sell })),
     cat: 'all',
     flagOnly: false,
+    lang: 'ar',
     orderReady: false,
     orderFilled: false,
     stock: ORDER.lines.reduce((m, l) => { m[l.code] = l.stock; return m; }, {})
@@ -639,7 +649,7 @@ function seed() {
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { state = JSON.parse(raw); return; }
+    if (raw) { state = JSON.parse(raw); if (!state.lang) state.lang = 'ar'; return; }
   } catch (e) { /* ignore */ }
   state = seed();
   save();
@@ -661,6 +671,8 @@ const sellOf = code => {
   const row = state.items.find(i => i.code === code);
   return row ? row.sell : metaOf(code).sell;
 };
+const UNITS_EN = { 'كجم': 'kg', 'لتر': 'L', 'كارتونة': 'carton', 'كرتونة': 'carton', 'عبوة': 'pack', 'قطعة': 'pc' };
+const moneyEGP = n => 'EGP ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const money = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const num = n => Number(n || 0).toLocaleString('en-US');
 const pct = n => (Number(n || 0) * 100).toFixed(1) + '%';
@@ -984,25 +996,65 @@ const QUOTE = {
     ports: 'Port Said · Suez · Alexandria · Damietta · Suez Canal'
   }
 };
+const QL = {
+  ar: {
+    dir: 'rtl', cls: '',
+    title: 'عرض سعر · QUOTATION',
+    no: 'رقم العرض', date: 'التاريخ', cur: 'العملة',
+    agent: 'الوكيل', vessel: 'السفينة', port: 'الميناء', req: 'ريكويزيشن',
+    th: ['#', 'IMPA', 'الوصف / Description', 'الكمية', 'الوحدة', 'سعر الوحدة', 'الإجمالي'],
+    terms: 'الشروط',
+    valid: 'صلاحية العرض: ', lead: 'مدة التوريد: ', pay: 'الدفع: ',
+    curNote: 'الأسعار بالدولار الأمريكي وغير شاملة رسوم الميناء أو أي رسوم حكومية.',
+    total: 'الإجمالي', margin: 'الهامش (داخلي — للعرض فقط)',
+    foot: 'نموذج توضيحي — كل الأرقام والأسعار للعرض فقط، ومفيش أي بيانات عملاء حقيقية. ',
+    dateV: QUOTE.date, agentV: QUOTE.agent, vesselV: REQ.vessel, portV: REQ.port,
+    validV: QUOTE.valid, leadV: QUOTE.lead, payV: QUOTE.pay, curV: 'USD',
+    money: money
+  },
+  en: {
+    dir: 'ltr', cls: ' sheet-en',
+    title: 'QUOTATION',
+    no: 'Quotation No', date: 'Date', cur: 'Currency',
+    agent: 'Agent', vessel: 'Vessel', port: 'Port', req: 'Requisition',
+    th: ['#', 'Code', 'Item', 'Qty', 'Unit', 'Unit price', 'Total'],
+    terms: 'Terms',
+    valid: 'Validity: ', lead: 'Delivery: ', pay: 'Payment: ',
+    curNote: 'Prices are in EGP and exclude port dues or any government fees.',
+    total: 'Total', margin: 'Margin (internal — display only)',
+    foot: 'Illustrative demo — all figures and prices are for display only, no real customer data. ',
+    dateV: '13 December 2026', agentV: 'Port Agent', vesselV: 'MV MERIDIAN', portV: 'Port Said · Berth 6',
+    validV: '7 days from quotation date', leadV: '24 – 48 hours from order confirmation',
+    payV: 'Bank transfer before delivery, or cash on delivery', curV: 'EGP',
+    money: moneyEGP
+  }
+};
 function viewQuote() {
   const lines = allLines();
   const t = totals();
+  const lang = state.lang === 'en' ? 'en' : 'ar';
+  const L = QL[lang];
+  const fm = L.money;
   const rows = lines.map((l, i) =>
     '<tr><td class="qc">' + (i + 1) + '</td>' +
     '<td class="qcode">' + l.code + '</td>' +
-    '<td><span class="qar">' + esc(l.ar) + '</span><span class="qen">' + esc(l.en) + '</span></td>' +
+    '<td>' + (lang === 'en'
+      ? '<span class="qname">' + esc(l.en) + '</span>'
+      : '<span class="qar">' + esc(l.ar) + '</span><span class="qen">' + esc(l.en) + '</span>') + '</td>' +
     '<td class="qn">' + num(l.qty) + '</td>' +
-    '<td class="qn">' + esc(l.unit) + '</td>' +
-    '<td class="qn">' + money(l.sell) + '</td>' +
-    '<td class="qn">' + money(l.lineTotal) + '</td></tr>'
+    '<td class="qn">' + esc(lang === 'en' ? (UNITS_EN[l.unit] || l.unit) : l.unit) + '</td>' +
+    '<td class="qn">' + fm(l.sell) + '</td>' +
+    '<td class="qn">' + fm(l.lineTotal) + '</td></tr>'
   ).join('');
   return '<div class="no-print qbar">' +
     '<a class="btn btn-ghost btn-sm" href="#/req">' + ico('back', 13) + ' رجوع للريكويزيشن</a>' +
     '<span class="chipnote">الأسعار اللي في العرض هي اللي عدّلتها بنفسك — لو رجعت وغيّرت سعر، العرض بيتحدّث.</span>' +
     '<span class="spacer" style="margin-inline-start:auto"></span>' +
+    '<span class="langseg"><button class="langbtn' + (lang === 'ar' ? ' on' : '') + '" data-act="lang" data-id="ar">عربي</button>' +
+    '<button class="langbtn' + (lang === 'en' ? ' on' : '') + '" data-act="lang" data-id="en">English</button></span>' +
     '<button class="btn btn-primary btn-sm" data-act="print">' + ico('box', 13) + ' نزّل PDF</button>' +
     '</div>' +
-    '<div class="sheet" id="sheet">' +
+    '<div class="sheet' + L.cls + '" id="sheet" dir="' + L.dir + '">' +
     '<div class="qhead">' +
     '<img class="qlogo" src="' + document.querySelector('img.brand-logo').getAttribute('src') + '" alt="Manta Shipping">' +
     '<div class="qco"><b>' + esc(QUOTE.co.name) + '</b>' +
@@ -1010,30 +1062,29 @@ function viewQuote() {
     '<span dir="ltr" style="text-align:start">' + esc(QUOTE.co.addr) + '</span>' +
     '<span dir="ltr" style="text-align:start">' + esc(QUOTE.co.contact) + '</span>' +
     '<span class="qports">' + esc(QUOTE.co.ports) + '</span></div>' +
-    '<div class="qbox"><b>عرض سعر · QUOTATION</b>' +
-    '<span>رقم العرض: <b>' + esc(QUOTE.no) + '</b></span>' +
-    '<span>التاريخ: ' + esc(QUOTE.date) + '</span>' +
-    '<span>العملة: USD</span></div>' +
+    '<div class="qbox"><b>' + L.title + '</b>' +
+    '<span>' + L.no + ': <b>' + esc(QUOTE.no) + '</b></span>' +
+    '<span>' + L.date + ': ' + esc(L.dateV) + '</span>' +
+    '<span>' + L.cur + ': ' + esc(L.curV) + '</span></div>' +
     '</div>' +
     '<div class="qto">' +
-    '<div><span class="k">الوكيل</span><span class="v">' + esc(QUOTE.agent) + '</span></div>' +
-    '<div><span class="k">السفينة</span><span class="v">' + esc(REQ.vessel) + '</span></div>' +
-    '<div><span class="k">الميناء</span><span class="v">' + esc(REQ.port) + '</span></div>' +
-    '<div><span class="k">ريكويزيشن</span><span class="v">' + esc(REQ.id) + '</span></div>' +
+    '<div><span class="k">' + L.agent + '</span><span class="v">' + esc(L.agentV) + '</span></div>' +
+    '<div><span class="k">' + L.vessel + '</span><span class="v">' + esc(L.vesselV) + '</span></div>' +
+    '<div><span class="k">' + L.port + '</span><span class="v">' + esc(L.portV) + '</span></div>' +
+    '<div><span class="k">' + L.req + '</span><span class="v">' + esc(REQ.id) + '</span></div>' +
     '</div>' +
-    '<table class="qtable"><thead><tr>' +
-    '<th>#</th><th>IMPA</th><th>الوصف / Description</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>الإجمالي</th>' +
+    '<table class="qtable"><thead><tr>' + L.th.map(h => '<th>' + h + '</th>').join('') +
     '</tr></thead><tbody>' + rows + '</tbody></table>' +
     '<div class="qsum">' +
-    '<div class="qterms"><b>الشروط</b>' +
-    '<span>· صلاحية العرض: ' + esc(QUOTE.valid) + '</span>' +
-    '<span>· مدة التوريد: ' + esc(QUOTE.lead) + '</span>' +
-    '<span>· الدفع: ' + esc(QUOTE.pay) + '</span>' +
-    '<span>· الأسعار بالدولار الأمريكي وغير شاملة رسوم الميناء أو أي رسوم حكومية.</span></div>' +
-    '<div class="qtot"><div class="r"><span>الإجمالي</span><b>' + money(t.sell) + '</b></div>' +
-    '<div class="r sub"><span>الهامش (داخلي — للعرض فقط)</span><b>' + money(t.margin) + ' · ' + pct(t.pct) + '</b></div></div>' +
+    '<div class="qterms"><b>' + L.terms + '</b>' +
+    '<span>· ' + L.valid + esc(L.validV) + '</span>' +
+    '<span>· ' + L.lead + esc(L.leadV) + '</span>' +
+    '<span>· ' + L.pay + esc(L.payV) + '</span>' +
+    '<span>· ' + esc(L.curNote) + '</span></div>' +
+    '<div class="qtot"><div class="r"><span>' + L.total + '</span><b>' + fm(t.sell) + '</b></div>' +
+    '<div class="r sub"><span>' + L.margin + '</span><b>' + fm(t.margin) + ' · ' + pct(t.pct) + '</b></div></div>' +
     '</div>' +
-    '<div class="qfoot">نموذج توضيحي — كل الأرقام والأسعار للعرض فقط، ومفيش أي بيانات عملاء حقيقية. ' +
+    '<div class="qfoot">' + L.foot +
     esc(QUOTE.co.name) + ' · ' + esc(QUOTE.co.ports) + '</div>' +
     '</div>';
 }
@@ -1200,6 +1251,11 @@ document.addEventListener('click', e => {
     state.items = ITEMS.map(i => ({ code: i.code, sell: i.sell }));
     save(); render();
     toast('رجّعنا الأسعار المقترحة');
+    return;
+  }
+  if (act === 'lang') {
+    state.lang = el.dataset.id === 'en' ? 'en' : 'ar';
+    save(); render();
     return;
   }
   if (act === 'cat') {
