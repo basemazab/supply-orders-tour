@@ -434,6 +434,22 @@ table.tbl .unit{color:var(--slate-2);font-size:11px;font-weight:400}
 .losstable .nm{font-size:12.5px}
 .losstable th,.losstable td{padding:9px 9px}
 .losstable .unit{white-space:nowrap}
+/* ---------- mobile header + order table names ---------- */
+.ordtable .nm{font-weight:600;font-size:12.5px;line-height:1.35}
+.ordtable .en{display:block;font-size:10.5px;color:var(--slate-2);font-weight:400;letter-spacing:.2px;direction:ltr;text-align:start}
+.losstable .en{display:block;font-size:10.5px;color:var(--slate-2);font-weight:400;direction:ltr;text-align:start}
+@media(max-width:640px){
+  .topbar{position:static}
+  .topbar-in{display:grid;grid-template-columns:1fr auto;height:auto;padding:9px 16px;row-gap:8px;column-gap:8px}
+  .brand{grid-column:1;grid-row:1;min-width:0}
+  .brand-logo{height:26px}
+  .brand-txt b{font-size:13px;white-space:nowrap}
+  .brand-txt span{display:none}
+  .top-actions{display:contents}
+  .badge-demo{grid-column:2;grid-row:1;justify-self:end;align-self:center;font-size:10.5px;padding:5px 9px}
+  .badge-client{grid-column:1 / -1;grid-row:2;justify-self:stretch;justify-content:center;white-space:normal;text-align:center;font-size:10.5px;padding:4px 8px;line-height:1.6}
+  .railbar{top:0}
+}
 
 </style>
 </head>
@@ -1009,7 +1025,7 @@ function viewOrder() {
     verdict +
     '<div class="grid2"><div class="card"><div class="cardhead"><h2>بنود الأمر والتوفر</h2><span class="spacer"></span>' +
     '<span class="chipnote">الأرقام محدّثة من رصيد المخزن</span></div>' +
-    '<div class="tablewrap"><table class="tbl"><thead><tr><th>الصنف</th><th>المطلوب</th><th>المتاح في المخزن</th><th>الحالة</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="tablewrap"><table class="tbl ordtable"><thead><tr><th>الصنف</th><th>المطلوب</th><th>المتاح في المخزن</th><th>الحالة</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
     '<div class="actionbar">' + actions + '</div></div>' +
     '<div>' + (timeline || '<div class="card"><div class="cardhead"><h2>قبل التحميل</h2></div>' +
       '<p class="hint">السواق مش بيتحرك غير لما كل بنود أمره تكون متوفرة في المخزن. لو فيه ناقص، بيتستكمل من مخزن تاني أو من توريد جديد، وبعدها الأمر بيتعلم جاهز والسواق بيوصله إشعار.</p>' +
