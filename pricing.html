@@ -438,7 +438,7 @@ table.tbl .unit{color:var(--slate-2);font-size:11px;font-weight:400}
 .ordtable .nm{font-weight:600;font-size:12.5px;line-height:1.35}
 .ordtable .en{display:block;font-size:10.5px;color:var(--slate-2);font-weight:400;letter-spacing:.2px;direction:ltr;text-align:start}
 .losstable .en{display:block;font-size:10.5px;color:var(--slate-2);font-weight:400;direction:ltr;text-align:start}
-@media(max-width:640px){
+@media screen and (max-width:640px){
   .topbar{position:static}
   .topbar-in{display:grid;grid-template-columns:1fr auto;height:auto;padding:9px 16px;row-gap:8px;column-gap:8px}
   .brand{grid-column:1;grid-row:1;min-width:0}
@@ -450,10 +450,33 @@ table.tbl .unit{color:var(--slate-2);font-size:11px;font-weight:400}
   .badge-client{grid-column:1 / -1;grid-row:2;justify-self:stretch;justify-content:center;white-space:normal;text-align:center;font-size:10.5px;padding:4px 8px;line-height:1.6}
   .railbar{top:0}
 }
-@media(max-width:760px){
+@media screen and (max-width:760px){
   #sheet{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:18px 14px}
   .qtable{min-width:540px}
   .qhead{flex-wrap:wrap;gap:12px}
+}
+/* tabs on narrow phones: shorter labels so all three fit */
+.t-short{display:none}
+@media screen and (max-width:470px){
+  .tabline{gap:6px;flex-wrap:wrap;overflow:visible}
+  .tlink{padding:7px 10px;font-size:12px;gap:5px}
+  .tlink .n{width:17px;height:17px;font-size:10px}
+  .t-full{display:none}
+  .t-short{display:inline}
+}
+/* margin is internal: never in the printed/PDF quote */
+@media print{
+  .qtot .r.sub{display:none !important}
+}
+@media print{
+  .qtable{font-size:10px}
+  .qtable th{padding:5px 6px;font-size:9px}
+  .qtable td{padding:5px 6px}
+  .qtable .qen{font-size:8.5px}
+  .qhead{margin-bottom:10px}
+  .qto{margin:10px 0 10px}
+  .qsum{margin-top:10px}
+  .qtot{padding:8px 10px}
 }
 
 </style>
@@ -689,12 +712,12 @@ function render() {
 }
 function renderTabs(route) {
   const tabs = [
-    ['loss', '1', 'خريطة الخسارة'],
-    ['req', '2', 'الريكويزيشن والأسعار'],
-    ['order', '3', 'أمر التوريد']
+    ['loss', '1', 'خريطة الخسارة', 'الخسارة'],
+    ['req', '2', 'الريكويزيشن والأسعار', 'الريكويزيشن'],
+    ['order', '3', 'أمر التوريد', 'التوريد']
   ];
   document.getElementById('tabline').innerHTML = tabs.map(t =>
-    '<a class="tlink' + (route === t[0] ? ' on' : '') + '" href="#/' + t[0] + '"><span class="n">' + t[1] + '</span>' + t[2] + '</a>'
+    '<a class="tlink' + (route === t[0] ? ' on' : '') + '" href="#/' + t[0] + '"><span class="n">' + t[1] + '</span><span class="t-full">' + t[2] + '</span><span class="t-short">' + t[3] + '</span></a>'
   ).join('');
 }
 function demoNote() {
