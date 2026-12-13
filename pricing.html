@@ -736,6 +736,9 @@ function parseHash() {
 function render() {
   const route = parseHash();
   const view = document.getElementById('view');
+  const prevRoute = window.__route;
+  const sameRoute = prevRoute === route;
+  const keepY = sameRoute ? window.scrollY : 0;
   if (route === 'loss') view.innerHTML = viewLoss();
   else if (route === 'order') view.innerHTML = viewOrder();
   else if (route === 'quote') view.innerHTML = viewQuote();
@@ -747,7 +750,14 @@ function render() {
     view.classList.add('anim');
   }
   window.__rendered = true;
-  window.scrollTo(0, 0);
+  window.__route = route;
+  if (!sameRoute) {
+    window.scrollTo(0, 0);
+    return;
+  }
+  const clamp = y => Math.max(0, Math.min(y, document.documentElement.scrollHeight - window.innerHeight));
+  window.scrollTo(0, clamp(keepY));
+  requestAnimationFrame(() => window.scrollTo(0, clamp(keepY)));
 }
 function renderTabs(route) {
   const tabs = [
